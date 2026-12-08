@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Himalayan Cafe • Live Order</title>
+  <title>COZY HIDEOUT • Live Order</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -312,15 +312,14 @@
       font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #dcfce7;
+      color: #15803d;
       font-weight: 700;
     }
 
     .hidden { display: none !important; }
   </style>
 
-  <!-- Firebase SDK (Compat for easy browser/Termux testing) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
@@ -340,7 +339,6 @@
   </div>
 
   <div class="container">
-    <!-- CUSTOMER VIEW -->
     <div id="customerView">
       <div class="hero-title">
         <h1>Fresh & Hot Menu</h1>
@@ -349,12 +347,11 @@
       <div class="grid" id="menuGrid"></div>
     </div>
 
-    <!-- ADMIN VIEW -->
     <div id="adminView" class="hidden">
       <div class="glass-panel">
         <h3>
-          <span>🔔 Live Orders <span id="syncBadge" class="status-pill">Local Mode</span></span>
-          <div style="display:flex; gap:6px;"><button class="btn-sm" style="background:#0f172a; color:#fff;" onclick="playTing()">🔊 Test Ting</button><button class="btn-sm" style="background:#059669; color:#fff;" onclick="haptic([30, 40, 30])">📳 Test Haptic</button></div>
+          <span>🔔 Live Orders <span id="syncBadge" class="status-pill">Firebase Live</span></span>
+          <button class="btn-sm" style="background:#0f172a; color:#fff;" onclick="playTing()">🔊 Test Ting</button>
         </h3>
         <div id="ordersList" style="color:var(--text-muted); font-size:0.92rem;">अहिलेसम्म कुनै अर्डर आएको छैन।</div>
       </div>
@@ -382,7 +379,6 @@
     </div>
   </div>
 
-  <!-- FLOATING CART DOCK -->
   <div class="cart-dock" id="cartDock">
     <div class="cart-info">
       <div class="cart-summary">🛍️ <span id="cartCount">0</span> Items • Rs. <span id="cartTotal">0</span></div>
@@ -394,24 +390,19 @@
 <script>
   const ADMIN_PIN = "9800";
 
-  // ✅ यहाँ आफ्नो Firebase config राख्नुहोस् (खाली राखे Local Test Mode मा चल्छ)
   const firebaseConfig = {
-    apiKey: "",
-    authDomain: "",
-    databaseURL: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyC5PNCnRjlB4P4eIIjFhePA1ZXDBTiXyT8",
+    authDomain: "cozy-hideout.firebaseapp.com",
+    databaseURL: "https://cozy-hideout-default-rtdb.firebaseio.com",
+    projectId: "cozy-hideout",
+    storageBucket: "cozy-hideout.firebasestorage.app",
+    messagingSenderId: "875814049221",
+    appId: "1:875814049221:web:f369d45008e70cc43067ac",
+    measurementId: "G-P2ZJN68ENK"
   };
 
-  const useFirebase = Boolean(firebaseConfig.databaseURL && firebaseConfig.apiKey);
-  let db = null;
-  if (useFirebase) {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-    document.getElementById("syncBadge").innerText = "Firebase Live";
-  }
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
 
   const defaultMenu = [
     {
@@ -458,14 +449,13 @@
     }
   ];
 
-  let menu = JSON.parse(localStorage.getItem("cafe_menu_v3")) || defaultMenu;
-  let orders = JSON.parse(localStorage.getItem("cafe_orders_v3")) || [];
+  let menu = defaultMenu;
+  let orders = [];
   let cart = [];
   let initialOrdersLoaded = false;
 
-  function saveLocal() {
-    localStorage.setItem("cafe_menu_v3", JSON.stringify(menu));
-    localStorage.setItem("cafe_orders_v3", JSON.stringify(orders));
+  function haptic() {
+    if (navigator.vibrate) navigator.vibrate(25);
   }
 
   function playTing() {
@@ -476,13 +466,24 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(1174.66, ctx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.45, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+      gain.gain.setValueAtTime(0.5, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.75);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.7);
+      osc.stop(ctx.currentTime + 0.75);
     } catch (e) {}
+  }
+
+  function showOrderNotification(order) {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        const itemsText = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
+        new Notification(`🔔 नयाँ अर्डर (${order.table})`, {
+          body: `${itemsText} • Rs. ${order.total}`
+        });
+      } catch (e) {}
+    }
   }
 
   function renderMenu() {
@@ -525,6 +526,7 @@
   }
 
   function addToCart(id) {
+    haptic();
     const item = menu.find(m => m.id === id);
     if (!item) return;
     const found = cart.find(c => c.id === id);
@@ -541,6 +543,7 @@
   }
 
   function placeOrder() {
+    haptic();
     if (cart.length === 0) {
       alert("पहिले मेनुबाट परिकार छान्नुहोस्!");
       return;
@@ -555,19 +558,16 @@
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    if (useFirebase) {
-      db.ref("orders").push(newOrder);
-    } else {
-      orders.unshift(newOrder);
-      saveLocal();
-      renderOrders();
-      playTing();
-    }
-
-    cart = [];
-    document.getElementById("tableInput").value = "";
-    updateCart();
-    alert("✅ अर्डर पठाइयो! धन्यवाद।");
+    db.ref("orders").push(newOrder)
+      .then(() => {
+        cart = [];
+        document.getElementById("tableInput").value = "";
+        updateCart();
+        alert("✅ अर्डर पठाइयो! धन्यवाद।");
+      })
+      .catch(err => {
+        alert("Order error: " + err.message);
+      });
   }
 
   function renderOrders() {
@@ -588,24 +588,20 @@
           <div style="margin:10px 0; font-weight:600; font-size:0.95rem;">${summary}</div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-weight:800;">Total: Rs. ${o.total}</span>
-            <button class="btn-sm" style="background:#10b981; color:#fff;" onclick="doneOrder('${o.fbKey || o.id}')">Complete ✓</button>
+            <button class="btn-sm" style="background:#10b981; color:#fff;" onclick="doneOrder('${o.fbKey}')">Complete ✓</button>
           </div>
         </div>
       `;
     });
   }
 
-  function doneOrder(keyOrId) {
-    if (useFirebase) {
-      db.ref("orders/" + keyOrId).remove();
-    } else {
-      orders = orders.filter(o => String(o.id) !== String(keyOrId));
-      saveLocal();
-      renderOrders();
-    }
+  function doneOrder(fbKey) {
+    haptic();
+    if (fbKey) db.ref("orders/" + fbKey).remove();
   }
 
   function addMenuItem() {
+    haptic();
     const name = document.getElementById("itemName").value.trim();
     const desc = document.getElementById("itemDesc").value.trim();
     const price = parseInt(document.getElementById("itemPrice").value);
@@ -616,15 +612,7 @@
       return;
     }
 
-    const newItem = { id: Date.now(), name, desc, price, img };
-    if (useFirebase) {
-      db.ref("menu").push(newItem);
-    } else {
-      menu.push(newItem);
-      saveLocal();
-      renderMenu();
-    }
-
+    db.ref("menu").push({ id: Date.now(), name, desc, price, img });
     document.getElementById("itemName").value = "";
     document.getElementById("itemDesc").value = "";
     document.getElementById("itemPrice").value = "";
@@ -633,47 +621,43 @@
   }
 
   function deleteMenuItem(id) {
-    if (useFirebase) {
-      const target = menu.find(m => m.id === id);
-      if (target && target.fbKey) db.ref("menu/" + target.fbKey).remove();
+    haptic();
+    const target = menu.find(m => m.id === id);
+    if (target && target.fbKey) db.ref("menu/" + target.fbKey).remove();
+  }
+
+  db.ref("menu").on("value", snap => {
+    const val = snap.val();
+    if (val) {
+      menu = Object.entries(val).map(([fbKey, item]) => ({ ...item, fbKey }));
     } else {
-      menu = menu.filter(m => m.id !== id);
-      saveLocal();
-      renderMenu();
+      defaultMenu.forEach(item => db.ref("menu").push(item));
     }
-  }
+    renderMenu();
+  });
 
-  // Real-time listeners when Firebase config is added
-  if (useFirebase) {
-    db.ref("menu").on("value", snap => {
-      const val = snap.val();
-      if (val) {
-        menu = Object.entries(val).map(([fbKey, item]) => ({ ...item, fbKey }));
-      } else {
-        // Seed initial items once if empty
-        defaultMenu.forEach(item => db.ref("menu").push(item));
-      }
-      renderMenu();
-    });
+  db.ref("orders").on("value", snap => {
+    const val = snap.val();
+    const prevCount = orders.length;
+    orders = val
+      ? Object.entries(val).map(([fbKey, ord]) => ({ ...ord, fbKey })).reverse()
+      : [];
+    renderOrders();
 
-    db.ref("orders").on("value", snap => {
-      const val = snap.val();
-      const prevCount = orders.length;
-      orders = val
-        ? Object.entries(val).map(([fbKey, ord]) => ({ ...ord, fbKey })).reverse()
-        : [];
-      renderOrders();
-
-      if (initialOrdersLoaded && orders.length > prevCount) {
-        playTing(); // नयाँ अर्डर आउने बित्तिकै "Ting" बज्छ
-      }
-      initialOrdersLoaded = true;
-    });
-  }
+    if (initialOrdersLoaded && orders.length > prevCount) {
+      playTing();
+      showOrderNotification(orders[0]);
+    }
+    initialOrdersLoaded = true;
+  });
 
   function openAdmin() {
+    haptic();
     const pin = prompt("Admin PIN राख्नुहोस्:");
     if (pin === ADMIN_PIN) {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
       switchTab("admin");
       renderOrders();
       document.getElementById("qrUrlInput").value = window.location.href;
@@ -692,6 +676,7 @@
   }
 
   function generateQR() {
+    haptic();
     const url = document.getElementById("qrUrlInput").value.trim();
     if (!url) return;
     const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
@@ -704,7 +689,6 @@
   }
 
   renderMenu();
-  renderOrders();
   updateCart();
 </script>
 </body>
