@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Himalayan Cafe • Live Order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 15% 15%, #ffffff 0%, #f1f5f9 45%, #e2e8f0 100%);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --shadow-3d: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04), inset 0 1px 1px rgba(255, 255, 255, 1);
+      --shadow-hover: 0 28px 50px -12px rgba(15, 23, 42, 0.14), inset 0 1px 2px rgba(255, 255, 255, 1);
+      --accent: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::before {
+      width: 340px; height: 340px;
+      background: rgba(56, 189, 248, 0.14);
+      top: -80px; right: -60px;
+    }
+    body::after {
+      width: 380px; height: 380px;
+      background: rgba(16, 185, 129, 0.12);
+      bottom: -100px; left: -80px;
+    }
+
+    .floating-nav {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      max-width: 960px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .nav-pill {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-3d);
+      border-radius: 999px;
+      padding: 10px 14px 10px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+
+    .nav-actions { display: flex; gap: 8px; }
+
+    .pill-btn {
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.3);
+    }
+
+    .pill-btn.ghost {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 18px 130px;
+    }
+
+    .hero-title { margin: 10px 0 22px; }
+    .hero-title h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    .hero-title p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .food-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: var(--shadow-3d);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .food-card:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-hover);
+      background: var(--glass-strong);
+    }
+
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .price-tag {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .card-body { padding: 14px 6px 6px; }
+    .card-body h3 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 700; }
+    .card-body p { margin: 0 0 14px; font-size: 0.82rem; color: var(--text-muted); }
+
+    .add-btn {
+      width: 100%;
+      border: none;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.35), inset 0 1px 1px rgba(255,255,255,0.25);
+    }
+
+    .cart-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(25px) saturate(200%);
+      -webkit-backdrop-filter: blur(25px) saturate(200%);
+      border: 1px solid #fff;
+      border-radius: 26px;
+      padding: 12px 16px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22), inset 0 1px 2px #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 60;
+    }
+
+    .cart-info { flex: 1; }
+    .cart-summary { font-size: 0.92rem; font-weight: 700; }
+
+    .table-input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .order-submit-btn {
+      border: none;
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+
+    .glass-panel {
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px);
+      border: 1px solid #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow-3d);
+      margin-bottom: 20px;
+    }
+
+    .glass-panel h3 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .order-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .badge {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .btn-sm {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+
+  <!-- Firebase SDK (Compat for easy browser/Termux testing) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+  <div class="floating-nav">
+    <div class="nav-pill">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>COZY HIDEOUT</span>
+      </div>
+      <div class="nav-actions">
+        <button id="menuNavBtn" class="pill-btn active" onclick="switchTab('customer')">Menu</button>
+        <button id="adminNavBtn" class="pill-btn ghost" onclick="openAdmin()">Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- CUSTOMER VIEW -->
+    <div id="customerView">
+      <div class="hero-title">
+        <h1>Fresh & Hot Menu</h1>
+        <p>आफूलाई मनपर्ने परिकार छान्नुहोस् र तुरुन्तै अर्डर गर्नुहोस्</p>
+      </div>
+      <div class="grid" id="menuGrid"></div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="adminView" class="hidden">
+      <div class="glass-panel">
+        <h3>
+          <span>🔔 Live Orders <span id="syncBadge" class="status-pill">Local Mode</span></span>
+          <div style="display:flex; gap:6px;"><button class="btn-sm" style="background:#0f172a; color:#fff;" onclick="playTing()">🔊 Test Ting</button><button class="btn-sm" style="background:#059669; color:#fff;" onclick="haptic([30, 40, 30])">📳 Test Haptic</button></div>
+        </h3>
+        <div id="ordersList" style="color:var(--text-muted); font-size:0.92rem;">अहिलेसम्म कुनै अर्डर आएको छैन।</div>
+      </div>
+
+      <div class="glass-panel">
+        <h3><span>➕ नयाँ आइटम थप्नुहोस्</span></h3>
+        <input type="text" id="itemName" class="field" placeholder="परिकारको नाम (जस्तै: Steam Chicken Momo)" />
+        <input type="text" id="itemDesc" class="field" placeholder="छोटो विवरण (जस्तै: तातो र पिरो अचारसँग)" />
+        <input type="number" id="itemPrice" class="field" placeholder="मूल्य Rs. मा (जस्तै: 180)" />
+        <input type="text" id="itemImg" class="field" placeholder="फोटोको URL लिंक (खाली छोडे अटोमेटिक फोटो आउँछ)" />
+        <button class="add-btn" onclick="addMenuItem()">Menu मा सेभ गर्नुहोस्</button>
+      </div>
+
+      <div class="glass-panel">
+        <h3><span>📋 हालको मेनु लिस्ट</span></h3>
+        <div id="adminMenuList"></div>
+      </div>
+
+      <div class="glass-panel">
+        <h3><span>📱 टेबल QR कोड</span></h3>
+        <input type="text" id="qrUrlInput" class="field" placeholder="तपाईंको वेबसाइट लिंक" />
+        <button class="add-btn" onclick="generateQR()">QR Code बनाउनुहोस्</button>
+        <div id="qrBox" style="margin-top:16px; text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CART DOCK -->
+  <div class="cart-dock" id="cartDock">
+    <div class="cart-info">
+      <div class="cart-summary">🛍️ <span id="cartCount">0</span> Items • Rs. <span id="cartTotal">0</span></div>
+      <input type="text" id="tableInput" class="table-input" placeholder="Table No. वा नाम लेख्नुहोस् (जस्तै: Table 4)" />
+    </div>
+    <button class="order-submit-btn" onclick="placeOrder()">Order Now</button>
+  </div>
+
+<script>
+  const ADMIN_PIN = "9800";
+
+  // ✅ यहाँ आफ्नो Firebase config राख्नुहोस् (खाली राखे Local Test Mode मा चल्छ)
+  const firebaseConfig = {
+    apiKey: "",
+    authDomain: "",
+    databaseURL: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  const useFirebase = Boolean(firebaseConfig.databaseURL && firebaseConfig.apiKey);
+  let db = null;
+  if (useFirebase) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    document.getElementById("syncBadge").innerText = "Firebase Live";
+  }
+
+  const defaultMenu = [
+    {
+      id: 1,
+      name: "Steam Buff Momo",
+      desc: "तातो र रसिलो म:म: पिरो अचारसँग",
+      price: 160,
+      img: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=700&q=80"
+    },
+    {
+      id: 2,
+      name: "Fried Chicken Momo",
+      desc: "क्रिस्पी फ्राइड म:म: विशेष सससँग",
+      price: 200,
+      img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=700&q=80"
+    },
+    {
+      id: 3,
+      name: "Chicken Chowmein",
+      desc: "मसलेदार भेज र चिकेन चाउमिन",
+      price: 210,
+      img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=700&q=80"
+    },
+    {
+      id: 4,
+      name: "Cappuccino Coffee",
+      desc: "क्रिमी र ताजा रोस्टेड कफी",
+      price: 140,
+      img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=700&q=80"
+    },
+    {
+      id: 5,
+      name: "Crispy Chicken Burger",
+      desc: "चिजी र क्रन्ची चिकेन बर्गर",
+      price: 260,
+      img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80"
+    },
+    {
+      id: 6,
+      name: "Masala Milk Tea",
+      desc: "इलाइची र अदुवा हालेको मट्का चिया",
+      price: 60,
+      img: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=700&q=80"
+    }
+  ];
+
+  let menu = JSON.parse(localStorage.getItem("cafe_menu_v3")) || defaultMenu;
+  let orders = JSON.parse(localStorage.getItem("cafe_orders_v3")) || [];
+  let cart = [];
+  let initialOrdersLoaded = false;
+
+  function saveLocal() {
+    localStorage.setItem("cafe_menu_v3", JSON.stringify(menu));
+    localStorage.setItem("cafe_orders_v3", JSON.stringify(orders));
+  }
+
+  function playTing() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1174.66, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.45, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.7);
+    } catch (e) {}
+  }
+
+  function renderMenu() {
+    const grid = document.getElementById("menuGrid");
+    grid.innerHTML = "";
+    menu.forEach(item => {
+      grid.innerHTML += `
+        <div class="food-card">
+          <div>
+            <div class="img-wrap">
+              <img src="${item.img}" alt="${item.name}" loading="lazy" />
+              <div class="price-tag">Rs. ${item.price}</div>
+            </div>
+            <div class="card-body">
+              <h3>${item.name}</h3>
+              <p>${item.desc || "Freshly prepared"}</p>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addToCart(${item.id})">+ Add to Order</button>
+        </div>
+      `;
+    });
+
+    const adminList = document.getElementById("adminMenuList");
+    adminList.innerHTML = "";
+    menu.forEach(item => {
+      adminList.innerHTML += `
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #e2e8f0;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${item.img}" style="width:44px; height:44px; border-radius:12px; object-fit:cover;" />
+            <div>
+              <div style="font-weight:700; font-size:0.95rem;">${item.name}</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">Rs. ${item.price}</div>
+            </div>
+          </div>
+          <button class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteMenuItem(${item.id})">Delete</button>
+        </div>
+      `;
+    });
+  }
+
+  function addToCart(id) {
+    const item = menu.find(m => m.id === id);
+    if (!item) return;
+    const found = cart.find(c => c.id === id);
+    if (found) found.qty += 1;
+    else cart.push({ ...item, qty: 1 });
+    updateCart();
+  }
+
+  function updateCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById("cartCount").innerText = count;
+    document.getElementById("cartTotal").innerText = total;
+  }
+
+  function placeOrder() {
+    if (cart.length === 0) {
+      alert("पहिले मेनुबाट परिकार छान्नुहोस्!");
+      return;
+    }
+    const table = document.getElementById("tableInput").value.trim() || "Counter Order";
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const newOrder = {
+      id: Date.now(),
+      table,
+      items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+      total,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    if (useFirebase) {
+      db.ref("orders").push(newOrder);
+    } else {
+      orders.unshift(newOrder);
+      saveLocal();
+      renderOrders();
+      playTing();
+    }
+
+    cart = [];
+    document.getElementById("tableInput").value = "";
+    updateCart();
+    alert("✅ अर्डर पठाइयो! धन्यवाद।");
+  }
+
+  function renderOrders() {
+    const list = document.getElementById("ordersList");
+    if (!orders || orders.length === 0) {
+      list.innerHTML = "अहिलेसम्म कुनै अर्डर आएको छैन।";
+      return;
+    }
+    list.innerHTML = "";
+    orders.forEach(o => {
+      const summary = (o.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
+      list.innerHTML += `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge">${o.table}</span>
+            <small style="color:var(--text-muted);">${o.time}</small>
+          </div>
+          <div style="margin:10px 0; font-weight:600; font-size:0.95rem;">${summary}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:800;">Total: Rs. ${o.total}</span>
+            <button class="btn-sm" style="background:#10b981; color:#fff;" onclick="doneOrder('${o.fbKey || o.id}')">Complete ✓</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function doneOrder(keyOrId) {
+    if (useFirebase) {
+      db.ref("orders/" + keyOrId).remove();
+    } else {
+      orders = orders.filter(o => String(o.id) !== String(keyOrId));
+      saveLocal();
+      renderOrders();
+    }
+  }
+
+  function addMenuItem() {
+    const name = document.getElementById("itemName").value.trim();
+    const desc = document.getElementById("itemDesc").value.trim();
+    const price = parseInt(document.getElementById("itemPrice").value);
+    const img = document.getElementById("itemImg").value.trim() || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80";
+
+    if (!name || !price || price <= 0) {
+      alert("नाम र मूल्य अनिवार्य राख्नुहोस्!");
+      return;
+    }
+
+    const newItem = { id: Date.now(), name, desc, price, img };
+    if (useFirebase) {
+      db.ref("menu").push(newItem);
+    } else {
+      menu.push(newItem);
+      saveLocal();
+      renderMenu();
+    }
+
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemDesc").value = "";
+    document.getElementById("itemPrice").value = "";
+    document.getElementById("itemImg").value = "";
+    alert("नयाँ आइटम मेनुमा थपियो!");
+  }
+
+  function deleteMenuItem(id) {
+    if (useFirebase) {
+      const target = menu.find(m => m.id === id);
+      if (target && target.fbKey) db.ref("menu/" + target.fbKey).remove();
+    } else {
+      menu = menu.filter(m => m.id !== id);
+      saveLocal();
+      renderMenu();
+    }
+  }
+
+  // Real-time listeners when Firebase config is added
+  if (useFirebase) {
+    db.ref("menu").on("value", snap => {
+      const val = snap.val();
+      if (val) {
+        menu = Object.entries(val).map(([fbKey, item]) => ({ ...item, fbKey }));
+      } else {
+        // Seed initial items once if empty
+        defaultMenu.forEach(item => db.ref("menu").push(item));
+      }
+      renderMenu();
+    });
+
+    db.ref("orders").on("value", snap => {
+      const val = snap.val();
+      const prevCount = orders.length;
+      orders = val
+        ? Object.entries(val).map(([fbKey, ord]) => ({ ...ord, fbKey })).reverse()
+        : [];
+      renderOrders();
+
+      if (initialOrdersLoaded && orders.length > prevCount) {
+        playTing(); // नयाँ अर्डर आउने बित्तिकै "Ting" बज्छ
+      }
+      initialOrdersLoaded = true;
+    });
+  }
+
+  function openAdmin() {
+    const pin = prompt("Admin PIN राख्नुहोस्:");
+    if (pin === ADMIN_PIN) {
+      switchTab("admin");
+      renderOrders();
+      document.getElementById("qrUrlInput").value = window.location.href;
+    } else if (pin !== null) {
+      alert("गलत PIN!");
+    }
+  }
+
+  function switchTab(tab) {
+    const isCustomer = tab === "customer";
+    document.getElementById("customerView").classList.toggle("hidden", !isCustomer);
+    document.getElementById("adminView").classList.toggle("hidden", isCustomer);
+    document.getElementById("cartDock").classList.toggle("hidden", !isCustomer);
+    document.getElementById("menuNavBtn").className = isCustomer ? "pill-btn active" : "pill-btn ghost";
+    document.getElementById("adminNavBtn").className = !isCustomer ? "pill-btn active" : "pill-btn ghost";
+  }
+
+  function generateQR() {
+    const url = document.getElementById("qrUrlInput").value.trim();
+    if (!url) return;
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+    document.getElementById("qrBox").innerHTML = `
+      <div style="display:inline-block; padding:16px; background:#fff; border-radius:24px; box-shadow:var(--shadow-3d);">
+        <img src="${qrSrc}" alt="QR Code" style="border-radius:14px; display:block;" />
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); word-break:break-all; margin-top:10px;">${url}</p>
+    `;
+  }
+
+  renderMenu();
+  renderOrders();
+  updateCart();
+</script>
+</body>
+</html>
